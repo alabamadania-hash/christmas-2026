@@ -152,9 +152,6 @@ body.opened{overflow-y:auto;overflow-x:hidden}
 #giftFloat{animation:giftFloat 2.6s ease-in-out infinite}
 @keyframes giftFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
 #openHint{margin-top:20px}
-#previewBadge{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:16px;z-index:12;
-  font-size:10px;letter-spacing:.3em;text-indent:.1em;color:rgba(255,227,163,.85);
-  padding:5px 11px;border-radius:999px;border:1px dashed rgba(245,200,107,.5);background:rgba(20,30,60,.4)}
 </style>
 </head>
 <style>
@@ -430,7 +427,6 @@ body.opened #musicBtn{opacity:1;transform:none;pointer-events:auto}
 
 <!-- ===== countdown / opening ===== -->
 <section id="sceneCountdown">
-  <div id="previewBadge" hidden>预览模式 · 可提前开启</div>
   <div class="cd-head">
     <div class="eyebrow">Merry Christmas</div>
     <h1 class="cd-name gold-text">雨雪霏霏</h1>
@@ -746,7 +742,7 @@ body.opened #musicBtn{opacity:1;transform:none;pointer-events:auto}
    PREVIEW_MODE: true  = 预览版，倒计时照常显示，但点礼物可提前开启
                  false = 正式版，12月25日之前礼物锁定，当天才能开启
    ============================================================ */
-const PREVIEW_MODE = true;
+const PREVIEW_MODE = false;
 const CHRISTMAS = new Date(2026, 11, 25, 0, 0, 0); // 2026-12-25 00:00 local
 
 const $ = s => document.querySelector(s);
@@ -1002,8 +998,7 @@ function duckMusic(d){
 
 /* ---------- opening the gift ---------- */
 const giftScene=$('#giftScene'), openHintText=$('#openHintText');
-if(PREVIEW_MODE){ $('#previewBadge').hidden=false; openHintText.textContent='点一点礼物盒，提前开启'; }
-else if(Date.now()<CHRISTMAS) openHintText.textContent='圣诞节当天开启';
+if(Date.now()<CHRISTMAS) openHintText.textContent='礼物会在圣诞节当天为你开启';
 else openHintText.textContent='圣诞快乐，点开礼物吧';
 
 let opening=false, giftAngle=-18;
@@ -1014,9 +1009,9 @@ giftScene.addEventListener('click',()=>{
   const r=giftScene.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
   if(!unlocked){
     giftScene.classList.remove('shake'); void giftScene.offsetWidth; giftScene.classList.add('shake');
-    openHintText.textContent='还没到圣诞节，再等等它';
+    openHintText.textContent='还没到圣诞节呀，再耐心等等它';
     spawnBurst(cx,cy-30,16,[SPR.ice,SPR.snow],110);
-    setTimeout(()=>{openHintText.textContent='圣诞节当天开启';},2400);
+    setTimeout(()=>{openHintText.textContent='礼物会在圣诞节当天为你开启';},2400);
     return;
   }
   opening=true;
