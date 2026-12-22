@@ -211,18 +211,18 @@ body.opened #sceneMain{opacity:1;pointer-events:auto}
 #photoCaption{position:absolute;left:0;right:0;bottom:15px;text-align:center;transform:translateZ(18px);
   font-family:var(--serif);font-size:17px;letter-spacing:.16em;color:#6b4a2f}
 #photoCaption small{display:block;margin-top:3px;font-size:10px;letter-spacing:.4em;text-indent:.4em;color:#a07c52;font-family:var(--sans)}
-#panda{position:absolute;right:-34px;bottom:-16px;width:86px;cursor:pointer;transform:translateZ(30px);
-  filter:drop-shadow(0 10px 16px rgba(0,0,0,.45));transition:transform .5s var(--ease);z-index:3}
-#panda:active{transform:translateZ(30px) scale(.92) rotate(-4deg)}
+#panda{position:absolute;right:-24px;bottom:-26px;width:82px;cursor:pointer;transform:translateZ(90px);
+  filter:drop-shadow(0 10px 16px rgba(0,0,0,.45));transition:transform .5s var(--ease);z-index:50}
+#panda:active{transform:translateZ(90px) scale(.92) rotate(-4deg)}
 #pandaBubble{position:absolute;right:-8px;bottom:76px;max-width:190px;padding:10px 14px;border-radius:16px 16px 4px 16px;
   background:rgba(255,250,240,.96);color:#5a3d28;font-size:13px;line-height:1.65;letter-spacing:.04em;
-  box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:0;transform:translateY(10px) scale(.92);pointer-events:none;
-  transition:all .55s var(--ease);z-index:4}
-#pandaBubble.show{opacity:1;transform:none}
+  box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:0;transform:translateY(10px) scale(.92) translateZ(70px);pointer-events:none;
+  transition:all .55s var(--ease);z-index:60}
+#pandaBubble.show{opacity:1;transform:translateZ(70px)}
 
 
 #panda{animation:kittyBounce 2.8s ease-in-out infinite}
-@keyframes kittyBounce{0%,100%{transform:translateZ(30px) translateY(0) rotate(-1.5deg)}50%{transform:translateZ(30px) translateY(-7px) rotate(1.5deg)}}
+@keyframes kittyBounce{0%,100%{transform:translateZ(90px) translateY(0) rotate(-1.5deg)}50%{transform:translateZ(90px) translateY(-7px) rotate(1.5deg)}}
 .kitty-eye{transform-box:fill-box;transform-origin:center;animation:kittyBlink 4.4s ease-in-out infinite}
 @keyframes kittyBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
 .kitty-bow{transform-box:fill-box;transform-origin:center;animation:bowWiggle 2.8s ease-in-out infinite}
@@ -1772,7 +1772,7 @@ const wishTexts=['心想事成','平安喜乐','好运连连','万事胜意','�
 let wishN=0, lastWishAt=0;
 function launchWish(){
   const now=performance.now();
-  if(now-lastWishAt<350) return; // pointerdown + click would double-fire
+  if(now-lastWishAt<900) return; // guard against slow-device double fire
   lastWishAt=now;
   wishN++;
   $('#wishCount').textContent='已经放飞 '+wishN+' 颗星星';
@@ -1783,8 +1783,7 @@ function launchWish(){
     text:wishTexts[(Math.random()*wishTexts.length)|0]});
   spawnBurst(x,y,14,[SPR.warm,SPR.ice],150);
 }
-$('#wishBtn').addEventListener('pointerdown',launchWish);
-$('#wishBtn').addEventListener('click',launchWish);
+$('#wishBtn').addEventListener('click',launchWish); // single event only: no pointerdown+click double count
 
 /* ---------- finale ---------- */
 const finaleOverlay=$('#finaleOverlay'), finaleText=$('#finaleText');
