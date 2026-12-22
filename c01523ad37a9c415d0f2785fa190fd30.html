@@ -155,8 +155,6 @@ body.dawn #dawn{opacity:1}
   background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);animation:shadowPulse 3.6s ease-in-out infinite}
 @keyframes shadowPulse{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(.82);opacity:.5}}
 #gateHint{margin-top:26px;animation:fadeUp 1.4s var(--ease) both 1.15s}
-#previewTag{margin-top:14px;font-size:11px;letter-spacing:.3em;text-indent:.3em;color:rgba(246,223,154,.55);
-  animation:fadeUp 1.4s var(--ease) both 1.3s}
 </style>
 </head>
 <body class="locked">
@@ -434,7 +432,6 @@ body.lowq #grain{display:none}
     </div>
   </div>
   <div id="gateHint"><span class="hint-chip" id="gateHintText">圣诞节当天，点开这份礼物</span></div>
-  <div id="previewTag" style="display:none">预 览 模 式 · 点 礼 物 即 可 开 启</div>
 </div>
 
 <!-- ============ MAIN ============ -->
@@ -581,10 +578,9 @@ body.lowq #grain{display:none}
 <script>
 'use strict';
 /* ============================================================
-   PREVIEW_MODE: true  = 预览版，倒计时照常显示，点礼物即可开启
-                 false = 正式版，12月25日之前礼物锁定，当天才能开启
+   正式版：12月25日之前礼物锁定，圣诞节当天才能开启
    ============================================================ */
-const PREVIEW_MODE = true;
+const PREVIEW_MODE = false;
 const TARGET = new Date(2026, 11, 25, 0, 0, 0); // 2026-12-25 00:00 本地时间
 
 const $ = s => document.querySelector(s);
@@ -1356,9 +1352,7 @@ musicBtn.addEventListener('click',()=>{
 
 /* ---------- gate open ---------- */
 let opened=false;
-if(PREVIEW_MODE)$('#previewTag').style.display='block';
-$('#gateHintText').textContent=PREVIEW_MODE?'点开这份圣诞礼物'
-  :(new Date()>=TARGET?'圣诞快乐，点开这份礼物':'圣诞节当天，点开这份礼物');
+$('#gateHintText').textContent=new Date()>=TARGET?'圣诞快乐，点开这份礼物':'圣诞节当天，点开这份礼物';
 $('#giftWrap').addEventListener('click',()=>{
   if(opened)return;
   const unlocked=PREVIEW_MODE||new Date()>=TARGET;
