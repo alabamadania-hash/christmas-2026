@@ -74,8 +74,15 @@ body.opened{overflow-y:auto;overflow-x:hidden}
 /* ---------- countdown scene ---------- */
 #sceneCountdown{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
   padding:calc(env(safe-area-inset-top,0px) + 5.5vh + 28px) 22px calc(env(safe-area-inset-bottom,0px) + 4vh);
-  transition:opacity 1.1s var(--ease),transform 1.4s var(--ease),filter 1.1s var(--ease)}
-#sceneCountdown.leaving{opacity:0;transform:scale(1.16);filter:blur(6px);pointer-events:none}
+  transition:opacity 1.5s var(--ease),transform 1.8s var(--ease),filter 1.5s var(--ease)}
+#sceneCountdown.leaving{opacity:0;transform:scale(1.3);filter:blur(8px);pointer-events:none}
+/* unlock sequence: headline, countdown and hint drift away in stagger while the gift opens */
+#sceneCountdown.opening .cd-head,#sceneCountdown.opening #countdown,#sceneCountdown.opening #openHint{
+  animation:none;opacity:0;filter:blur(6px);pointer-events:none;
+  transition:opacity .9s var(--ease),transform 1.1s var(--ease),filter .9s var(--ease)}
+#sceneCountdown.opening .cd-head{transform:translateY(-34px);transition-delay:.05s}
+#sceneCountdown.opening #countdown{transform:translateY(-26px) scale(.96);transition-delay:.18s}
+#sceneCountdown.opening #openHint{transform:translateY(16px);transition-delay:0s}
 .cd-head{text-align:center;animation:riseIn 1.2s var(--ease) both}
 .cd-name{font-family:var(--serif);font-size:clamp(38px,11vw,52px);font-weight:700;letter-spacing:.14em;text-indent:.14em;line-height:1.25;margin-top:12px}
 .cd-sub{margin-top:10px;font-size:14px;letter-spacing:.34em;text-indent:.34em;color:rgba(255,246,233,.82)}
@@ -111,6 +118,94 @@ body.opened{overflow-y:auto;overflow-x:hidden}
   transform:rotateX(-16deg) rotateY(-18deg);will-change:transform}
 @keyframes giftSpin{from{transform:rotateX(-16deg) rotateY(0)}to{transform:rotateX(-16deg) rotateY(360deg)}}
 #giftScene.shake #gift{animation:giftShake .55s var(--ease)}
+/* unlock sequence: anticipation squash, then a slow camera push toward the box */
+#giftScene.opening{animation:giftAnticipate 2.4s cubic-bezier(.3,.7,.25,1) both}
+@keyframes giftAnticipate{
+  0%{transform:scale(1) translateY(0)}
+  10%{transform:scale(.955) translateY(5px)}
+  26%{transform:scale(1.035) translateY(-4px)}
+  55%{transform:scale(1.055) translateY(-6px)}
+  100%{transform:scale(1.09) translateY(-8px)}}
+#giftScene.opening #giftGlow{animation:none;opacity:1;transform:translate(-50%,-50%) scale(1.55);
+  transition:opacity .8s ease,transform 1.4s var(--ease)}
+#giftScene.opening #giftShadow{animation:none;transform:scaleX(.72);opacity:.45;transition:transform 1.2s var(--ease),opacity 1.2s ease}
+/* warm light welling up inside the box, revealed as the lid cracks open */
+#giftInner{position:absolute;inset:0;transform:rotateX(90deg) translateZ(58px);opacity:0;pointer-events:none;
+  transition:opacity .6s ease .1s;
+  background:radial-gradient(circle at 50% 50%,#fffdf4 0%,#ffe9c4 30%,#ffc7dd 58%,rgba(245,200,107,.75) 82%,rgba(190,90,130,.9) 100%);
+  box-shadow:inset 0 0 30px rgba(255,244,214,.95),0 0 46px 12px rgba(255,205,150,.55)}
+#giftScene.open #giftInner{opacity:1}
+.face.topface{transition:opacity .35s ease .12s}
+#giftScene.open .face.topface{opacity:0}
+/* volumetric light beam rising out of the box */
+#giftBeam{position:absolute;left:50%;bottom:52%;width:150px;height:280px;margin-left:-75px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,240,205,0) 0%,rgba(255,214,170,.20) 55%,rgba(255,190,215,.34) 100%);
+  clip-path:polygon(40% 100%,60% 100%,92% 0,8% 0);filter:blur(16px);mix-blend-mode:screen;
+  opacity:0;transform-origin:50% 100%;transform:scaleY(.25)}
+#giftScene.open #giftBeam{animation:beamRise 1.9s cubic-bezier(.22,1,.36,1) both}
+@keyframes beamRise{
+  0%{opacity:0;transform:scaleY(.25)}
+  28%{opacity:1;transform:scaleY(1.04)}
+  62%{opacity:.85;transform:scaleY(1)}
+  100%{opacity:0;transform:scaleY(1.12)}}
+/* soft radial flash at the moment the lid breaks free */
+#giftFlash{position:absolute;left:50%;top:44%;width:380px;height:380px;margin:-190px 0 0 -190px;border-radius:50%;
+  pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background:radial-gradient(circle,rgba(255,250,232,.95) 0%,rgba(255,220,175,.55) 32%,rgba(255,183,213,.28) 55%,transparent 72%)}
+#giftScene.open #giftFlash{animation:flashPop 1.05s cubic-bezier(.22,1,.36,1) both}
+@keyframes flashPop{
+  0%{opacity:0;transform:scale(.35)}
+  22%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(1.45)}}
+@keyframes giftShake{0%,100%{transform:rotateX(-16deg) rotateY(-18deg)}20%{transform:rotateX(-16deg) rotateY(-30deg) translateX(-5px)}45%{transform:rotateX(-13deg) rotateY(-6deg) translateX(5px)}70%{transform:rotateX(-18deg) rotateY(-24deg) translateX(-3px)}}
+.face{position:absolute;inset:0;border:1px solid rgba(255,227,163,.5);backface-visibility:hidden;
+  background:
+    linear-gradient(90deg,transparent 42%,rgba(245,200,107,.92) 42%,rgba(245,200,107,.92) 58%,transparent 58%),
+    linear-gradient(155deg,#f7a8c4 0%,#ee7fa9 46%,#d95d8f 100%);
+  box-shadow:inset 0 0 34px rgba(120,20,60,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.face.front{transform:translateZ(59px)}
+.face.back{transform:rotateY(180deg) translateZ(59px);filter:brightness(.72)}
+.face.right{transform:rotateY(90deg) translateZ(59px);filter:brightness(.86)}
+.face.left{transform:rotateY(-90deg) translateZ(59px);filter:brightness(.8)}
+.face.bottom{transform:rotateX(-90deg) translateZ(59px);filter:brightness(.55)}
+.face.topface{transform:rotateX(90deg) translateZ(59px);filter:brightness(1.06);
+  background:
+    linear-gradient(90deg,transparent 42%,rgba(245,200,107,.92) 42%,rgba(245,200,107,.92) 58%,transparent 58%),
+    linear-gradient(0deg,transparent 42%,rgba(245,200,107,.92) 42%,rgba(245,200,107,.92) 58%,transparent 58%),
+    linear-gradient(155deg,#f7a8c4 0%,#ee7fa9 46%,#d95d8f 100%)}
+#giftLid{position:absolute;left:50%;top:50%;width:132px;height:30px;margin:-75px 0 0 -66px;transform-style:preserve-3d;
+  transform-origin:50% 100% -66px}
+/* lid hinges on its back edge like a real box: cracks a seam, swings back
+   with weight, overshoots a touch, then settles against the box */
+#giftScene.open #giftShadow{animation:none;transform:scaleX(.72);opacity:.45;transition:transform 1.2s var(--ease),opacity 1.2s ease}
+/* warm light welling up inside the box, revealed as the lid cracks open */
+#giftInner{position:absolute;inset:0;transform:rotateX(90deg) translateZ(58px);opacity:0;pointer-events:none;
+  transition:opacity .6s ease .1s;
+  background:radial-gradient(circle at 50% 50%,#fffdf4 0%,#ffe9c4 30%,#ffc7dd 58%,rgba(245,200,107,.75) 82%,rgba(190,90,130,.9) 100%);
+  box-shadow:inset 0 0 30px rgba(255,244,214,.95),0 0 46px 12px rgba(255,205,150,.55)}
+#giftScene.open #giftInner{opacity:1}
+.face.topface{transition:opacity .35s ease .12s}
+#giftScene.open .face.topface{opacity:0}
+/* volumetric light beam rising out of the box */
+#giftBeam{position:absolute;left:50%;bottom:52%;width:150px;height:280px;margin-left:-75px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,240,205,0) 0%,rgba(255,214,170,.20) 55%,rgba(255,190,215,.34) 100%);
+  clip-path:polygon(40% 100%,60% 100%,92% 0,8% 0);filter:blur(16px);mix-blend-mode:screen;
+  opacity:0;transform-origin:50% 100%;transform:scaleY(.25)}
+#giftScene.open #giftBeam{animation:beamRise 1.9s cubic-bezier(.22,1,.36,1) both}
+@keyframes beamRise{
+  0%{opacity:0;transform:scaleY(.25)}
+  28%{opacity:1;transform:scaleY(1.04)}
+  62%{opacity:.85;transform:scaleY(1)}
+  100%{opacity:0;transform:scaleY(1.12)}}
+/* soft radial flash at the moment the lid breaks free */
+#giftFlash{position:absolute;left:50%;top:44%;width:380px;height:380px;margin:-190px 0 0 -190px;border-radius:50%;
+  pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background:radial-gradient(circle,rgba(255,250,232,.95) 0%,rgba(255,220,175,.55) 32%,rgba(255,183,213,.28) 55%,transparent 72%)}
+#giftScene.open #giftFlash{animation:flashPop 1.05s cubic-bezier(.22,1,.36,1) both}
+@keyframes flashPop{
+  0%{opacity:0;transform:scale(.35)}
+  22%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(1.45)}}
 @keyframes giftShake{0%,100%{transform:rotateX(-16deg) rotateY(-18deg)}20%{transform:rotateX(-16deg) rotateY(-30deg) translateX(-5px)}45%{transform:rotateX(-13deg) rotateY(-6deg) translateX(5px)}70%{transform:rotateX(-18deg) rotateY(-24deg) translateX(-3px)}}
 .face{position:absolute;inset:0;border:1px solid rgba(255,227,163,.5);backface-visibility:hidden;
   background:
@@ -128,9 +223,18 @@ body.opened{overflow-y:auto;overflow-x:hidden}
     linear-gradient(0deg,transparent 42%,rgba(245,200,107,.92) 42%,rgba(245,200,107,.92) 58%,transparent 58%),
     linear-gradient(155deg,#f7a8c4 0%,#ee7fa9 46%,#d95d8f 100%)}
 #giftLid{position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;transform-style:preserve-3d;
-  transform:translateY(-69px);transition:transform 1.15s var(--ease)}
-#giftScene.open #giftLid{transform:translateY(-150px) rotateX(-118deg) rotateZ(14deg)}
-.lid-face{position:absolute;inset:0;border:1px solid rgba(255,227,163,.6);backface-visibility:hidden;
+  transform:translateY(-69px)}
+/* lid cracks open a seam, hinges back with weight, overshoots, then settles */
+#giftScene.open #giftLid{animation:lidOpen 1.5s cubic-bezier(.3,.72,.24,1) both}
+@keyframes lidOpen{
+  0%{transform:translateY(-69px) rotateX(0) rotateZ(0)}
+  16%{transform:translateY(-77px) rotateX(-9deg) rotateZ(1.5deg)}
+  34%{transform:translateY(-94px) rotateX(-42deg) rotateZ(4deg)}
+  58%{transform:translateY(-120px) rotateX(-92deg) rotateZ(9deg)}
+  78%{transform:translateY(-133px) rotateX(-118deg) rotateZ(14deg)}
+  90%{transform:translateY(-128px) rotateX(-111deg) rotateZ(12deg)}
+  100%{transform:translateY(-130px) rotateX(-115deg) rotateZ(13deg)}}
+.lid-face{position:absolute;inset:0;border:1px solid rgba(255,227,163,.6);
   background:
     linear-gradient(90deg,transparent 43%,rgba(245,200,107,.95) 43%,rgba(245,200,107,.95) 57%,transparent 57%),
     linear-gradient(155deg,#ffc2d8 0%,#f78fb4 55%,#e56d9c 100%);
@@ -144,7 +248,10 @@ body.opened{overflow-y:auto;overflow-x:hidden}
 .lid-face.back{height:30px;inset:auto;left:0;right:0;top:51px;transform:rotateY(180deg) translateZ(66px);filter:brightness(.75)}
 .lid-face.right{height:30px;inset:auto;left:0;right:0;top:51px;transform:rotateY(90deg) translateZ(66px);filter:brightness(.88)}
 .lid-face.left{height:30px;inset:auto;left:0;right:0;top:51px;transform:rotateY(-90deg) translateZ(66px);filter:brightness(.82)}
-#bow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translateY(-27px) rotateX(14deg) scale(1.2);filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+#bow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translateY(-27px) rotateX(14deg) scale(1.2);filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));
+  transition:opacity .65s ease .08s,transform .85s cubic-bezier(.3,.72,.24,1)}
+/* bow unties first: lifts, twists and dissolves before the lid swings */
+#giftScene.opening #bow{opacity:0;transform:translate(-50%,-50%) translateY(-72px) rotateX(38deg) rotateZ(-16deg) scale(1.55)}
 #giftShadow{width:150px;height:26px;margin-top:16px;border-radius:50%;
   background:radial-gradient(ellipse,rgba(0,0,0,.5) 0%,transparent 68%);filter:blur(3px);
   animation:shadowPulse 2.6s ease-in-out infinite}
@@ -156,8 +263,9 @@ body.opened{overflow-y:auto;overflow-x:hidden}
 </head>
 <style>
 /* ---------- main scene ---------- */
-#sceneMain{position:relative;z-index:10;opacity:0;pointer-events:none;transition:opacity 1.2s var(--ease)}
-body.opened #sceneMain{opacity:1;pointer-events:auto}
+#sceneMain{position:relative;z-index:10;opacity:0;pointer-events:none;transform:scale(.965) translateY(20px);
+  transition:opacity 1.6s var(--ease),transform 1.9s var(--ease)}
+body.opened #sceneMain{opacity:1;pointer-events:auto;transform:none}
 .section{position:relative;padding:8vh 22px;display:flex;flex-direction:column;align-items:center}
 .reveal{opacity:0;transform:translateY(44px) scale(.97);filter:blur(5px);
   transition:opacity 1.1s var(--ease),transform 1.1s var(--ease),filter 1.1s var(--ease)}
@@ -450,10 +558,13 @@ body.opened #musicBtn{opacity:1;transform:none;pointer-events:auto}
     <div id="giftFloat">
       <div id="giftScene" role="button" aria-label="打开圣诞礼物">
         <div id="giftGlow"></div>
+        <div id="giftBeam"></div>
+        <div id="giftFlash"></div>
         <div id="gift">
           <div class="face front"></div><div class="face back"></div>
           <div class="face right"></div><div class="face left"></div>
           <div class="face bottom"></div><div class="face topface"></div>
+          <div id="giftInner"></div>
           <div id="giftLid">
             <div class="lid-face top"></div>
             <div class="lid-face front"></div><div class="lid-face back"></div>
@@ -1015,25 +1126,36 @@ giftScene.addEventListener('click',()=>{
     return;
   }
   opening=true;
-  setMusic(true);
-  // settle spin smoothly to front, then lid flips open (no animation jump)
+  /* --- unlock sequence, staged like a small ceremony ---
+     0ms    anticipation squash + camera push, headline/countdown/hint drift away
+     240ms  bow unties, lid cracks a seam of light, seam sparkles, music starts
+     620ms  lid hinges back, inner glow + beam + flash, main burst
+     980ms  second rising burst of pink/gold star-dust
+     1250ms countdown scene dollies past camera (scale+blur), main scene crossfades in
+     1500/1900ms twin fireworks welcome the tree                        */
+  giftScene.classList.add('opening');
+  $('#sceneCountdown').classList.add('opening');
+  // settle spin smoothly to front with a slight overshoot (no animation jump)
   const target=Math.round((giftAngle+18)/360)*360-18;
-  giftEl.style.transition='transform .7s cubic-bezier(.22,1,.36,1)';
+  giftEl.style.transition='transform .62s cubic-bezier(.3,1.25,.36,1)';
   giftEl.style.transform='rotateX(-16deg) rotateY('+target+'deg)';
   $('#giftFloat').style.animationPlayState='paused';
+  setTimeout(()=>{ setMusic(true); },260);
   setTimeout(()=>{
     giftScene.classList.add('open');
-    spawnBurst(cx,cy-40,90,[SPR.warm,SPR.pink,SPR.ice],300);
-    setTimeout(()=>spawnBurst(cx,cy-90,60,[SPR.warm,SPR.pink],240),260);
-    setTimeout(()=>launchFirework(cx,cy-190,false),520);
-  },620);
+    spawnBurst(cx,cy-52,38,[SPR.warm,SPR.ice,SPR.snow],150);
+  },240);
+  setTimeout(()=>spawnBurst(cx,cy-58,135,[SPR.warm,SPR.pink,SPR.ice],370),620);
+  setTimeout(()=>spawnBurst(cx,cy-108,85,[SPR.warm,SPR.pink,SPR.snow],255),980);
   setTimeout(()=>{
     $('#sceneCountdown').classList.add('leaving');   // dolly-in: scale up + blur out
     document.body.classList.add('opened');
     opened=true;
     scrollTo(0,0);
-    setTimeout(()=>{ $('#sceneCountdown').style.display='none'; initReveal(); },1300);
-  },1850);
+    setTimeout(()=>{ $('#sceneCountdown').style.display='none'; initReveal(); },1650);
+  },1250);
+  setTimeout(()=>launchFirework(VW*.26,VH*.2,false),1500);
+  setTimeout(()=>launchFirework(VW*.76,VH*.15,false),1900);
 });
 
 /* ============================================================
