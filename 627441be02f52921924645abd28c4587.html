@@ -13,7 +13,8 @@
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow-x:hidden;max-width:100%}
+html,body{height:100%;overflow-x:hidden;max-width:100%;scrollbar-gutter:stable}
+body{touch-action:manipulation}
 body{
   font-family:var(--sans); color:var(--cream); background:var(--navy);
   overflow:hidden; overscroll-behavior:none;
@@ -45,8 +46,7 @@ body.opened{overflow-y:auto;overflow-x:hidden}
   background:radial-gradient(115% 90% at 50% 42%,transparent 58%,rgba(2,4,14,.55) 100%)}
 #grain{position:fixed;inset:-50%;z-index:41;pointer-events:none;opacity:.05;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
-  animation:grainShift 1.2s steps(4) infinite}
-@keyframes grainShift{0%{transform:translate(0,0)}25%{transform:translate(-2%,1.4%)}50%{transform:translate(1.6%,-1%)}75%{transform:translate(-1%,-1.8%)}100%{transform:translate(0,0)}}
+}
 #fxCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
 
 /* ---------- shared bits ---------- */
@@ -819,7 +819,7 @@ function drawSnowLayer(g, arr){
 }
 function drawBackground(t, dt){
   bgG.clearRect(0,0,VW,VH);
-  const px = pointer.nx, py = pointer.ny;
+  const px = pointer.sx||0, py = pointer.sy||0;
   // bokeh (mid layer)
   for(const b of bokeh){
     const x=b.x + Math.sin(t*.0002*b.sp*8+b.ph)*22 - px*16;
@@ -880,7 +880,7 @@ function drawFx(t,dt){
   stepSnow(snowNear,dt,t);
   // near snow: large, soft, most parallax
   for(const f of snowNear){
-    drawSprite(fxG, SPR.snow, f.x-pointer.nx*30, f.y-pointer.ny*18, 8+f.z*26, .1+f.z*.34);
+    drawSprite(fxG, SPR.snow, f.x-(pointer.sx||0)*30, f.y-(pointer.sy||0)*18, 8+f.z*26, .1+f.z*.34);
   }
   const stepParts=(arr,grav,drag)=>{
     for(let i=arr.length-1;i>=0;i--){
@@ -926,21 +926,28 @@ function drawFx(t,dt){
 
 /* ---------- parallax layers ---------- */
 const parallaxEls=[...document.querySelectorAll('[data-parallax]')];
+/* smoothed pointer: taps must never make layers jump */
+pointer.tx=0; pointer.ty=0; pointer.sx=0; pointer.sy=0;
 function applyParallax(){
+  pointer.sx=lerp(pointer.sx,pointer.tx,.045);
+  pointer.sy=lerp(pointer.sy,pointer.ty,.045);
+  if(Math.abs(pointer.tx-pointer.sx)<.0004) pointer.sx=pointer.tx;
+  if(Math.abs(pointer.ty-pointer.sy)<.0004) pointer.sy=pointer.ty;
   for(const el of parallaxEls){
     const f=parseFloat(el.dataset.parallax);
-    el.style.transform=`translate3d(${-pointer.nx*26*f}px,${-pointer.ny*16*f}px,0)`;
+    el.style.transform=`translate3d(${(-pointer.sx*26*f).toFixed(2)}px,${(-pointer.sy*16*f).toFixed(2)}px,0)`;
   }
 }
 addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch') return; /* touch taps/drags: no parallax jump */
   const nx=(e.clientX/VW-.5)*2, ny=(e.clientY/VH-.5)*2;
-  pointer.vx = nx-pointer.nx;
-  pointer.x=e.clientX; pointer.y=e.clientY; pointer.nx=nx; pointer.ny=ny;
+  pointer.vx = nx-pointer.tx;
+  pointer.x=e.clientX; pointer.y=e.clientY; pointer.tx=nx; pointer.ty=ny;
   windX = clamp(windX + pointer.vx*260, -90, 90);
 },{passive:true});
 addEventListener('deviceorientation',e=>{
   if(e.gamma==null) return;
-  pointer.nx=clamp(e.gamma/32,-1,1); pointer.ny=clamp((e.beta-42)/38,-1,1);
+  pointer.tx=clamp(e.gamma/32,-1,1); pointer.ty=clamp((e.beta-42)/38,-1,1);
 },{passive:true});
 
 /* ---------- countdown ---------- */
@@ -968,7 +975,7 @@ updateCountdown(); setInterval(updateCountdown,250);
 const tiltCards=[...document.querySelectorAll('[data-tilt]')];
 function tiltCountdown(){
   tiltCards.forEach((c,i)=>{
-    const rx=-pointer.ny*9, ry=pointer.nx*11;
+    const rx=-pointer.sy*9, ry=pointer.sx*11;
     c.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg) translateZ(${Math.sin(performance.now()*.001+i)*3}px)`;
   });
 }
@@ -1337,7 +1344,7 @@ function drawTree(t){
   tg.clearRect(0,0,stageW,stageH);
   zoom=lerp(zoom,zoomTarget,.08);
   const S=Math.min(stageH*.312,stageW*.372)*zoom;
-  const cx=stageW/2 - pointer.nx*6, cy=stageH*.505 - pointer.ny*5;
+  const cx=stageW/2 - (pointer.sx||0)*6, cy=stageH*.505 - (pointer.sy||0)*5;
   const groundY=cy+ (treeH/2)*S*0.96;
   // snow ground + glow pool
   const gR=Math.min(S*1.05,stageW*.46);
@@ -1826,7 +1833,6 @@ function loop(now){
     } }
   windX=lerp(windX,0,dt*1.6);
   if(!opened && !opening){ giftAngle+=dt*32.7; giftEl.style.transform='rotateX(-16deg) rotateY('+giftAngle+'deg)'; }
-  pointer.nx=lerp(pointer.nx,pointer.nx,1); // keep
   applyParallax();
   drawBackground(now,dt);
   if(!opened) tiltCountdown();
@@ -1839,8 +1845,11 @@ function loop(now){
 }
 requestAnimationFrame(loop);
 
-let resizeTimer=null;
+let resizeTimer=null, lastRW=innerWidth, lastRH=innerHeight;
 addEventListener('resize',()=>{
+  const w=innerWidth,h=innerHeight;
+  if(w===lastRW && Math.abs(h-lastRH)<140) return; /* URL bar show/hide: ignore */
+  lastRW=w; lastRH=h;
   clearTimeout(resizeTimer);
   resizeTimer=setTimeout(()=>{ sizeCanvases(); sizeTree(); },160);
 });
